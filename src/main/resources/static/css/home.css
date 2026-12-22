@@ -184,6 +184,9 @@ body {
     transition: 0.5s;
 }
 
+/* portretele inalte: pastreaza fata in cadru */
+#artistCarousel .card-img-box img { object-position: center 10%; }
+
 .premium-card:hover img { transform: scale(1.1); }
 
 .card-gradient-overlay {
