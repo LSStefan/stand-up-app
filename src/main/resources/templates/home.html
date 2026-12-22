@@ -124,7 +124,8 @@
             <div class="col-lg-4 col-md-6 mb-4" th:each="s : ${listaShowuri}">
                 <div class="premium-card">
                     <div class="card-img-box">
-                        <img th:src="${s.imagineUrl != null && !s.imagineUrl.isEmpty() ? s.imagineUrl : 'https://images.unsplash.com/photo-1514525253361-b83f859b21c0?w=800'}" alt="Show Poster">
+                        <img th:src="${#strings.isEmpty(s.imagineUrl)} ? @{/images/spectacol.svg} : ${s.imagineUrl}"
+                         onerror="this.onerror=null; this.src='/images/spectacol.svg'" alt="Show Poster">
 
                         <div class="card-gradient-overlay"></div>
                         <span class="badge-live" th:text="${#dates.format(s.data, 'dd MMM')}">DATA</span>
@@ -169,7 +170,8 @@
                         <div class="col-lg-4 col-md-6 mb-4" th:each="com : ${listaComedianti}">
                             <div class="premium-card">
                                 <div class="card-img-box">
-                                    <img th:src="${com.imagineUrl != null && !com.imagineUrl.isEmpty() ? com.imagineUrl : 'https://images.unsplash.com/photo-1585699324551-f6c309eedee5?q=80&w=800'}" alt="Artist">
+                                    <img th:src="${#strings.isEmpty(com.imagineUrl)} ? @{/images/artist.svg} : ${com.imagineUrl}"
+                         onerror="this.onerror=null; this.src='/images/artist.svg'" alt="Artist">
                                     <div class="card-gradient-overlay"></div>
                                     <span class="badge-stil" th:text="${com.stil}">STIL</span>
                                 </div>

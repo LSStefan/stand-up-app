@@ -34,7 +34,8 @@
 
     <div class="row align-items-center">
         <div class="col-md-5 text-center">
-            <img th:src="${artist.imagineUrl}" class="artist-big-img" alt="Artist">
+            <img th:src="${#strings.isEmpty(artist.imagineUrl)} ? @{/images/artist.svg} : ${artist.imagineUrl}"
+                         onerror="this.onerror=null; this.src='/images/artist.svg'" class="artist-big-img" alt="Artist">
         </div>
         <div class="col-md-7">
             <h6 class="text-magenta fw-bold text-uppercase tracking-widest" th:text="${artist.stil}">STIL</h6>

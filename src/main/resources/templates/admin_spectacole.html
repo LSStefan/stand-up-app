@@ -56,7 +56,7 @@
             <div class="col-md-10">
                 <label class="form-label small text-white-50">URL Imagine Poster (Link direct către imagine)</label>
                 <input type="text" name="urlPoza" class="form-control bg-dark text-white border-secondary"
-                       placeholder="https://exemplu.com/afis-show.jpg" required>
+                       placeholder="https://exemplu.com/afis-show.jpg (opțional)" maxlength="1000">
             </div>
 
             <div class="col-md-2 d-flex align-items-end">
@@ -87,7 +87,8 @@
             <tbody>
             <tr th:each="s : ${lista}">
                 <td>
-                    <img th:src="${s.imagineUrl != null && s.imagineUrl != '' ? s.imagineUrl : 'https://via.placeholder.com/80x50?text=Fara+Foto'}"
+                    <img th:src="${#strings.isEmpty(s.imagineUrl)} ? @{/images/spectacol.svg} : ${s.imagineUrl}"
+                         onerror="this.onerror=null; this.src='/images/spectacol.svg'"
                          class="img-preview" alt="Poster">
                 </td>
                 <td th:text="${s.showID}"></td>
@@ -100,6 +101,14 @@
                           onsubmit="return confirm('Ești sigur că vrei să ștergi acest spectacol?')">
                         <button type="submit" class="btn btn-outline-danger btn-sm">Șterge</button>
                     </form>
+                    <details class="mt-2">
+                        <summary class="small text-warning">Schimbă poza</summary>
+                        <form th:action="@{/admin/spectacole/{id}/poza(id=${s.showID})}" method="post" class="d-flex gap-2 mt-2">
+                            <input type="text" name="urlPoza" th:value="${s.imagineUrl}" maxlength="1000" aria-label="URL imagine"
+                                   class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="https://...">
+                            <button type="submit" class="btn btn-magenta btn-sm">Salvează</button>
+                        </form>
+                    </details>
                 </td>
             </tr>
             </tbody>

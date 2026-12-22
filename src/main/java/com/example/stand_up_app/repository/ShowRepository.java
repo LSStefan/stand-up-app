@@ -69,6 +69,10 @@ public class ShowRepository {
         );
     }
 
+    public void updateImagine(int id, String imagineUrl) {
+        jdbcTemplate.update("UPDATE Showuri SET ImagineUrl = ? WHERE ShowID = ?", imagineUrl, id);
+    }
+
     public void deleteById(Integer id) {
         String sqlPlati = "DELETE FROM Plati WHERE RezervareID IN (SELECT RezervareID FROM Rezervari WHERE ShowID = ?)";
         jdbcTemplate.update(sqlPlati, id);

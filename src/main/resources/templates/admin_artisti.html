@@ -97,7 +97,8 @@
             <tbody>
             <tr th:each="art : ${listaArtisti}">
                 <td>
-                    <img th:src="${art.imagineUrl != null && !art.imagineUrl.isEmpty() ? art.imagineUrl : 'https://via.placeholder.com/50'}"
+                    <img th:src="${#strings.isEmpty(art.imagineUrl)} ? @{/images/artist.svg} : ${art.imagineUrl}"
+                         onerror="this.onerror=null; this.src='/images/artist.svg'"
                          style="width: 45px; height: 45px; object-fit: cover; border-radius: 50%; border: 1px solid #ff00ff;">
                 </td>
                 <td th:text="${art.prenume} + ' ' + ${art.nume}"></td>

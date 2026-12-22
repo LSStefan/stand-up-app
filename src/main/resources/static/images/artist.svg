@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Artist">
+  <defs>
+    <radialGradient id="fundal" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#5c0066"/><stop offset="1" stop-color="#08020c"/></radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#fundal)"/>
+  <g fill="#ff00ff" fill-opacity=".8">
+    <circle cx="400" cy="275" r="65"/>
+    <path d="M260 520c0-95 60-155 140-155s140 60 140 155z"/>
+  </g>
+</svg>

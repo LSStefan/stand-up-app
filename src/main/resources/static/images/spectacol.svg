@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Spectacol">
+  <defs>
+    <linearGradient id="fundal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0033"/><stop offset="1" stop-color="#08020c"/></linearGradient>
+    <linearGradient id="lumina" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff00ff" stop-opacity=".55"/><stop offset="1" stop-color="#ff00ff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#fundal)"/>
+  <path d="M370 0h60l170 450H200z" fill="url(#lumina)"/>
+  <g fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round">
+    <rect x="360" y="95" width="80" height="140" rx="40" fill="#1a0020"/>
+    <path d="M325 190v10a75 75 0 0 0 150 0v-10M400 275v75M350 350h100M372 140h56M372 175h56"/>
+  </g>
+</svg>

@@ -98,6 +98,12 @@ public class AdminController {
         return "redirect:/admin/spectacole";
     }
 
+    @PostMapping("/spectacole/{id}/poza")
+    public String schimbaPozaShow(@PathVariable Integer id, @RequestParam String urlPoza) {
+        showRepo.updateImagine(id, urlPoza.trim());
+        return "redirect:/admin/spectacole";
+    }
+
     // Ruta: /admin/spectacole/sterge/{id}
     @PostMapping("/spectacole/sterge/{id}")
     public String stergeShow(@PathVariable Integer id) {

@@ -221,7 +221,8 @@ body {
 .badge-live {
     position: absolute;
     top: 15px;
-    right: 15px;
+    left: 15px;
+    color: white;
     background: rgba(255, 0, 0, 0.7);
     padding: 4px 10px;
     border-radius: 6px;
