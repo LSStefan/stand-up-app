@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -69,7 +69,7 @@
                 <div class="d-flex align-items-center" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                     <div class="avatar-circle"
                          th:text="${initiala}"
-                         th:style="${session.utilizatorLogat == 'admin'} ? 'border: 2px solid var(--magenta); box-shadow: 0 0 10px var(--magenta); color: white !important;' : 'color: white !important;'">
+                         th:style="${#authorization.expression('hasRole(''ADMIN'')')} ? 'border: 2px solid var(--magenta); box-shadow: 0 0 10px var(--magenta); color: white !important;' : 'color: white !important;'">
                         V
                     </div>
 
@@ -85,12 +85,12 @@
                     style="border: 1px solid rgba(255, 0, 255, 0.2); background: #0f0f0f; border-radius: 10px; margin-top: 15px;">
                     <li><a class="dropdown-item py-2" th:href="@{/profil}">My Profile</a></li>
                     <li><a class="dropdown-item py-2" th:href="@{/biletele-mele}">My Tickets</a></li>
-                    <li th:if="${session.utilizatorLogat == 'admin'}">
+                    <li sec:authorize="hasRole('ADMIN')">
                         <hr class="dropdown-divider">
                         <a class="dropdown-item py-2 text-magenta fw-bold" th:href="@{/admin}">ADMIN DASHBOARD</a>
                     </li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item py-2" th:href="@{/logout}" style="color: #ff4d4d !important;">[ LOG OUT ]</a></li>
+                    <li><form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item py-2" style="color: #ff4d4d !important;">[ LOG OUT ]</button></form></li>
                 </ul>
             </div>
         </div>
@@ -106,6 +106,13 @@
                 <h1 class="hero-title">E TIMPUL PENTRU <span class="accent-glow">SHOW</span></h1>
                 <p class="hero-subtitle">Rezervă-ți locul la cele mai tari spectacole de stand-up comedy din țară.</p>
             </div>
+        </div>
+
+        <div th:if="${param.success}" class="alert alert-success text-center" role="alert">
+            Rezervarea a fost făcută. O găsești în <a th:href="@{/biletele-mele}" class="alert-link">My Tickets</a>.
+        </div>
+        <div th:if="${param.error}" class="alert alert-danger text-center" role="alert">
+            Rezervarea nu s-a făcut: nu mai sunt destule bilete sau numărul cerut nu este valid.
         </div>
 
         <div id="sectiune-spectacole" class="row mt-5">

@@ -7,7 +7,6 @@ import com.example.stand_up_app.repository.ComediantRepository;
 import com.example.stand_up_app.repository.RezervareRepository;
 import com.example.stand_up_app.repository.ShowRepository;
 import com.example.stand_up_app.repository.UtilizatorRepository;
-import jakarta.servlet.http.HttpSession; // Import pentru sesiune
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,7 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.time.LocalDateTime;
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
@@ -41,10 +40,9 @@ public class HomeController {
     private RezervareRepository rezervareRepo;
 
     @GetMapping("/home")
-    public String home(Model model, HttpSession session) {
+    public String home(Model model, Principal principal) {
         // Gestionare Utilizator Logat
-        // Luam user-ul salvat în sesiune
-        String username = (String) session.getAttribute("utilizatorLogat");
+        String username = principal != null ? principal.getName() : null;
 
         if (username == null || username.isEmpty()) {
             username = "Vizitator"; // Nume default dacă nu e nimeni logat
@@ -70,7 +68,7 @@ public class HomeController {
     }
 
     @GetMapping({"/artist/{id}", "/artist/{id}"})
-    public String paginaProfilArtist(@PathVariable("id") Long id, Model model, HttpSession session) {
+    public String paginaProfilArtist(@PathVariable("id") Long id, Model model, Principal principal) {
 
         // apelam repoul pt functiile din el
         Comediant c = comediantRepo.findById(id);
@@ -85,7 +83,7 @@ public class HomeController {
         model.addAttribute("artist", c);
 
         // Datele pentru Navbar (Nume și initiala)
-        String username = (String) session.getAttribute("utilizatorLogat");
+        String username = principal != null ? principal.getName() : null;
         model.addAttribute("numeUtilizator", username != null ? username : "Vizitator");
         model.addAttribute("initiala", (username != null ? username.substring(0,1) : "V").toUpperCase());
 
@@ -94,9 +92,8 @@ public class HomeController {
 
 
     @GetMapping("/profil")
-    public String afiseazaProfil(HttpSession session, Model model) {
-        String usernameLogat = (String) session.getAttribute("utilizatorLogat");
-        if (usernameLogat == null) return "redirect:/login";
+    public String afiseazaProfil(Principal principal, Model model) {
+        String usernameLogat = principal.getName();
 
         Utilizator user = utilizatorRepo.gasesteDupaUsername(usernameLogat);
 
@@ -115,26 +112,20 @@ public class HomeController {
 
 
     @PostMapping("/rezerva")
-    public String proceseazaRezervare(@RequestParam int showId, @RequestParam int nrBilete, HttpSession session) {
-        String username = (String) session.getAttribute("utilizatorLogat");
+    public String proceseazaRezervare(@RequestParam int showId, @RequestParam int nrBilete, Principal principal) {
+        String username = principal.getName();
+
 
         Utilizator user = utilizatorRepo.gasesteDupaUsername(username);
+        if (user == null) return "redirect:/login";
 
-        if (user != null && user.getClientId() != null) {
-
-            rezervareRepo.creeazaRezervare(user.getClientId(), showId, nrBilete);
-            return "redirect:/home?success";
-        } else {
-            // Log pentru debug dacă tot e null
-            System.out.println("DEBUG: Userul a fost gasit dar ID-ul este NULL!");
-            return "redirect:/home?error";
-        }
+        boolean rezervat = rezervareRepo.creeazaRezervare(user.getClientId(), showId, nrBilete);
+        return rezervat ? "redirect:/home?success=true" : "redirect:/home?error=stoc";
     }
 
     @GetMapping("/biletele-mele")
-    public String afiseazaBilete(HttpSession session, Model model) {
-        String username = (String) session.getAttribute("utilizatorLogat");
-        if (username == null) return "redirect:/login";
+    public String afiseazaBilete(Principal principal, Model model) {
+        String username = principal.getName();
 
         // cautam dupa username
         Utilizator user = utilizatorRepo.gasesteDupaUsername(username);
@@ -149,17 +140,11 @@ public class HomeController {
     }
 
     @PostMapping("/plateste")
-    public String proceseazaPlata(@RequestParam int rezervareId,
-                                  @RequestParam double suma,
-                                  HttpSession session) {
-        String username = (String) session.getAttribute("utilizatorLogat");
-        Utilizator user = utilizatorRepo.gasesteDupaUsername(username);
+    public String proceseazaPlata(@RequestParam int rezervareId, Principal principal) {
+        Utilizator user = utilizatorRepo.gasesteDupaUsername(principal.getName());
+        boolean platit = user != null && rezervareRepo.platesteRezervarea(rezervareId, user.getClientId());
 
-        if (user != null) {
-            rezervareRepo.platesteRezervarea(rezervareId, suma, user.getClientId());
-        }
-
-        return "redirect:/biletele-mele?paid=true";
+        return platit ? "redirect:/biletele-mele?paid=true" : "redirect:/biletele-mele?error=plata";
     }
 
     @PostMapping("/actualizeaza-profil")
@@ -167,8 +152,8 @@ public class HomeController {
                                      @RequestParam String prenume,
                                      @RequestParam String email,
                                      @RequestParam String telefon,
-                                     HttpSession session) {
-        String username = (String) session.getAttribute("utilizatorLogat");
+                                     Principal principal) {
+        String username = principal.getName();
         Utilizator user = utilizatorRepo.gasesteDupaUsername(username);
 
         if (user != null) {

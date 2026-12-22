@@ -7,7 +7,6 @@ import com.example.stand_up_app.repository.AdminRepository;
 import com.example.stand_up_app.repository.ComediantRepository;
 import com.example.stand_up_app.repository.ShowRepository;
 import com.example.stand_up_app.repository.UtilizatorRepository;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,6 +18,7 @@ import java.util.stream.Collectors;
 
 /** * Controller pentru gestionarea panoului de administrare.
  * Permite managementul artiștilor, spectacolelor și vizualizarea utilizatorilor.
+ * Accesul la /admin/** este permis doar rolului ADMIN, prin SecurityConfig.
  * @author Stefanita Lican
  * @version 10 Ianuarie 2026
  */
@@ -43,13 +43,7 @@ public class AdminController {
 
     // Ruta: /admin
     @GetMapping
-    public String adminDashboard(Model model, HttpSession session) {
-        String user = (String) session.getAttribute("utilizatorLogat");
-
-        if (user == null || !user.equalsIgnoreCase("admin")) {
-            return "redirect:/login";
-        }
-
+    public String adminDashboard(Model model) {
         model.addAttribute("totalArtisti", comediantRepo.findAll().size());
         model.addAttribute("totalSpectacole", showRepo.findAll().size());
 
@@ -68,9 +62,7 @@ public class AdminController {
 
     // Ruta: /admin/spectacole
     @GetMapping("/spectacole")
-    public String gestionareSpectacole(@RequestParam(required = false) String sort, Model model, HttpSession session) {
-        if (!isUserAdmin(session)) return "redirect:/login";
-
+    public String gestionareSpectacole(@RequestParam(required = false) String sort, Model model) {
         List<Show> spectacole = showRepo.findAll();
 
         // Sortare in memorie folosind Java Streams
@@ -94,10 +86,7 @@ public class AdminController {
                                @RequestParam String data,
                                @RequestParam Integer bilete,
                                @RequestParam Integer pret,
-                               @RequestParam String urlPoza, // 1. Adăugăm parametrul nou
-                               HttpSession session) {
-        if (!isUserAdmin(session)) return "redirect:/login";
-
+                               @RequestParam String urlPoza) {
         Show s = new Show();
         s.setTitlu(titlu);
         s.setData(java.sql.Date.valueOf(data));
@@ -110,24 +99,15 @@ public class AdminController {
     }
 
     // Ruta: /admin/spectacole/sterge/{id}
-    @GetMapping("/spectacole/sterge/{id}")
-    public String stergeShow(@PathVariable Integer id, HttpSession session) {
-        if (!isUserAdmin(session)) return "redirect:/login";
-
+    @PostMapping("/spectacole/sterge/{id}")
+    public String stergeShow(@PathVariable Integer id) {
         showRepo.deleteById(id);
         return "redirect:/admin/spectacole";
     }
 
-    private boolean isUserAdmin(HttpSession session) {
-        String user = (String) session.getAttribute("utilizatorLogat");
-        return user != null && user.equalsIgnoreCase("admin");
-    }
-
     // Afișarea listei de artiști
     @GetMapping("/artisti")
-    public String gestionareArtisti(Model model, HttpSession session) {
-        if (!isUserAdmin(session)) return "redirect:/login";
-
+    public String gestionareArtisti(Model model) {
         model.addAttribute("listaArtisti", comediantRepo.findAll());
         return "admin_artisti";
     }
@@ -138,10 +118,7 @@ public class AdminController {
                                  @RequestParam String prenume,
                                  @RequestParam String numeScena,
                                  @RequestParam String stil,
-                                 @RequestParam String urlPoza,
-                                 HttpSession session) {
-        if (!isUserAdmin(session)) return "redirect:/login";
-
+                                 @RequestParam String urlPoza) {
         Comediant c = new Comediant();
         c.setNume(nume);
         c.setPrenume(prenume);
@@ -154,18 +131,14 @@ public class AdminController {
     }
 
     // Ștergere artist
-    @GetMapping("/artisti/sterge/{id}")
-    public String stergeArtist(@PathVariable Long id, HttpSession session) {
-        if (!isUserAdmin(session)) return "redirect:/login";
-
+    @PostMapping("/artisti/sterge/{id}")
+    public String stergeArtist(@PathVariable Long id) {
         comediantRepo.deleteById(id);
         return "redirect:/admin/artisti";
     }
 
     @GetMapping("/utilizatori")
-    public String listaUtilizatori(Model model, HttpSession session) {
-        if (!isUserAdmin(session)) return "redirect:/login";
-
+    public String listaUtilizatori(Model model) {
         //Luam toți utilizatorii din baza de date
         List<Utilizator> toti = utilizatorRepo.findAll();
 
@@ -177,16 +150,13 @@ public class AdminController {
 
     @PostMapping("/aloca")
     public String alocaArtistLaShow(@RequestParam Integer comediantId, @RequestParam Integer showId) {
-        System.out.println(">>> ALERTĂ: CERERE PRIMITĂ!");
         adminRepo.alocaArtistLaShow(comediantId, showId);
         return "redirect:/admin";
     }
 
 
     @GetMapping("/artisti/editare/{id}")
-    public String afiseazaPaginaEditare(@PathVariable("id") Integer id, Model model, HttpSession session) {
-        if (!isUserAdmin(session)) return "redirect:/login";
-
+    public String afiseazaPaginaEditare(@PathVariable("id") Integer id, Model model) {
 
         Comediant artistCauta = comediantRepo.findById(Long.valueOf(id));
 
@@ -199,9 +169,7 @@ public class AdminController {
 
 
     @PostMapping("/artisti/update")
-    public String updateArtistInDB(@ModelAttribute Comediant artist, HttpSession session) {
-        if (!isUserAdmin(session)) return "redirect:/login";
-
+    public String updateArtistInDB(@ModelAttribute Comediant artist) {
         comediantRepo.updateComediant(artist);
         return "redirect:/admin/artisti";
     }

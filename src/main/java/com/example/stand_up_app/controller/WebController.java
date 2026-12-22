@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.ui.Model;
-import jakarta.servlet.http.HttpSession; // Import pentru sesiune
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Scanner;
@@ -17,9 +16,8 @@ import java.util.Scanner;
 
 
 /**
- * Controller responsabil cu gestionarea fluxului de autentificare.
- * Realizeaza validarea credentialelor, gestionarea sesiunilor utilizatorilor
- * si redirectionarea acestora catre interfata corespunzatoare rolului (Admin/Client).
+ * Controller pentru paginile de login si inregistrare.
+ * Verificarea parolei, sesiunea si logout-ul sunt gestionate de Spring Security (SecurityConfig).
  * * @author Stefanita Lican
  * @version 9 Ianuarie 2026
  */
@@ -47,33 +45,6 @@ public class WebController {
     public String paginaLogin() {
         return "login";
     }
-
-    @PostMapping("/login")
-    public String proceseazaLogin(@RequestParam String username, @RequestParam String password, HttpSession session) {
-
-        System.out.println("DEBUG: Verificăm în baza de date utilizatorul: " + username);
-
-        // verificam daca userul si parola exista in bd
-        boolean esteValid = utilizatorRepository.verificaLogin(username.trim(), password.trim());
-
-        if (esteValid) {
-            // salvam numele în sesiune pentru a-l recunoaste pe paginile protejate
-            session.setAttribute("utilizatorLogat", username);
-
-            // Verificam daca cel care s-a logat este adminul
-            if (username.equalsIgnoreCase("admin")) {
-                System.out.println("DEBUG: Admin detectat. Redirecționare către Dashboard.");
-                return "redirect:/admin"; // il trimitem la panoul de control
-            }
-
-            //Daca nu e admin, merge la pagina normală de utilizator
-            return "redirect:/home";
-        } else {
-            // Dacă datele sunt greșite
-            return "redirect:/login?error=true";
-        }
-    }
-
 
     @PostMapping("/register")
     public String proceseazaInregistrare(@RequestParam String username,
@@ -129,17 +100,6 @@ public class WebController {
     public String paginaRegister() {
         return "register";
     }
-
-    @GetMapping("/logout")
-    public String logout(HttpSession session) {
-        session.invalidate(); // Șterge toate datele din sesiune
-        return "redirect:/login?logout=true";
-    }
-
-
-
-
-
 
 //    @GetMapping("/home")
 //    public String dashboardSimplu(Model model) {
