@@ -39,10 +39,15 @@ public class AdminRepository {
     }
 
 
+    // Showuri.NrBilete inseamna bilete ramase, deci capacitatea = ramase + vandute
     public List<Map<String, Object>> getGradOcupare() {
-        String sql = "SELECT S.Titlu, S.NrBilete AS Capacitate, " +
-                "(SELECT COALESCE(SUM(Rez.NrBilete), 0) FROM Rezervari Rez WHERE Rez.ShowID = S.ShowID) AS Vandute " +
-                "FROM Showuri S";
+        String sql = "SELECT S.Titlu, " +
+                "S.NrBilete + COALESCE(SUM(R.NrBilete), 0) AS Capacitate, " +
+                "COALESCE(SUM(R.NrBilete), 0) AS Vandute " +
+                "FROM Showuri S " +
+                "LEFT JOIN Rezervari R ON R.ShowID = S.ShowID " +
+                "GROUP BY S.ShowID, S.Titlu, S.NrBilete " +
+                "ORDER BY S.ShowID";
         return jdbcTemplate.queryForList(sql);
     }
 
