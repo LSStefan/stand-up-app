@@ -12,15 +12,88 @@ Stand-Up NOW este o aplicație web completă dezvoltată în **Spring Boot** des
 * **Frontend:** Thymeleaf, Bootstrap 5, HTML5, CSS3
 * **Securitate:** Spring Security (roluri CLIENT/ADMIN, BCrypt, CSRF), Prepared Statements
 
-## ▶️ Pornire
+## ⚙️ Configurare și rulare
 
-Ai nevoie de Java 25 și Docker.
+### Ce ai nevoie
+* [Git](https://git-scm.com/downloads)
+* [Java 25 (JDK)](https://adoptium.net/), cu variabila `JAVA_HOME` setată
+* [Docker Desktop](https://www.docker.com/products/docker-desktop/), pornit
 
-1. Copiază `.env.example` ca `.env` și completează cele două parole.
-2. Pornește baza de date: `docker compose up -d`
-3. Pornește aplicația: `./mvnw spring-boot:run`, apoi deschide `http://localhost:8080/index`
+Maven nu trebuie instalat: proiectul include Maven Wrapper (`mvnw`).
 
-Tabelele și contul `admin` se creează automat la prima pornire. Testele (`./mvnw test`) folosesc un MySQL temporar, prin Testcontainers.
+### 1. Descarcă proiectul
+```bash
+git clone https://github.com/LSStefan/stand-up-app.git
+cd stand-up-app
+```
+
+### 2. Configurează parolele
+Copiază `.env.example` ca `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Deschide `.env` și completează ambele valori, doar cu litere și cifre:
+
+| Variabilă | La ce folosește |
+| :--- | :--- |
+| `DB_PASSWORD` | parola bazei de date MySQL |
+| `ADMIN_PASSWORD` | parola contului `admin` din aplicație |
+
+Fișierul `.env` este ignorat de Git și nu trebuie urcat pe GitHub.
+
+### 3. Pornește baza de date
+```bash
+docker compose up -d
+```
+
+La prima pornire, MySQL are nevoie de aproximativ 30 de secunde ca să fie gata.
+
+### 4. Pornește aplicația
+Windows (PowerShell):
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Linux / macOS:
+```bash
+./mvnw spring-boot:run
+```
+
+În IntelliJ, deschide proiectul și rulează clasa `StandUpApplication`.
+
+La prima pornire, Flyway creează tabelele și câteva date demo, iar aplicația creează contul `admin`.
+
+### 5. Deschide aplicația
+
+| Pagină | Adresă |
+| :--- | :--- |
+| Pagina de start | http://localhost:8080/index |
+| Spectacole și artiști | http://localhost:8080/home |
+| Login | http://localhost:8080/login |
+| Administrare | http://localhost:8080/admin |
+
+Administrator: utilizatorul `admin`, cu parola din `ADMIN_PASSWORD`. Pentru un cont de client, folosește pagina de înregistrare.
+
+### Teste
+```bash
+./mvnw test
+```
+
+Pe Windows: `.\mvnw.cmd test`. Docker trebuie să fie pornit; testele folosesc un MySQL temporar și nu ating baza ta de date.
+
+### Oprire
+Oprește aplicația cu `Ctrl + C`, apoi baza de date cu `docker compose down`. Datele rămân salvate. Cu `docker compose down -v` se șterg și datele.
+
+### Probleme frecvente
+
+| Mesaj | Rezolvare |
+| :--- | :--- |
+| `Seteaza DB_PASSWORD in .env` | lipsește fișierul `.env` sau parola din el |
+| `Communications link failure` | MySQL încă pornește; așteaptă puțin și încearcă din nou |
+| `Access denied for user 'standup'` | parola din `.env` a fost schimbată după prima pornire; revino la cea veche sau recreează baza cu `docker compose down -v` (șterge datele) |
+| `Port 8080 was already in use` | altă aplicație folosește portul 8080; oprește-o |
 
 ## 📋 Funcționalități Principale
 
@@ -69,20 +142,17 @@ Proiectul include interogări complexe pentru monitorizarea afacerii:
 Aplicația implementează cele mai bune practici de securitate la nivel de bază de date prin utilizarea **parametrilor variabili (`?`)**, eliminând riscul de SQL Injection:
 
 ```java
-String sql = "UPDATE Showuri SET NrBilete = NrBilete - ? WHERE ShowID = ?";
-jdbcTemplate.update(sql, nrBilete, idShow);
+String sql = "UPDATE Showuri SET NrBilete = NrBilete - ? WHERE ShowID = ? AND NrBilete >= ?";
+jdbcTemplate.update(sql, nrBilete, showId, nrBilete);
 ```
 
-<img width="1917" height="1032" alt="Screenshot 2026-01-29 012353" src="https://github.com/user-attachments/assets/1cc7705c-9097-47d7-bea3-2fa34deeb79a" />
-<img width="1919" height="1012" alt="Screenshot 2026-01-29 012432" src="https://github.com/user-attachments/assets/29056744-ba9a-4438-af59-26dd488f0ace" />
-<img width="1919" height="1039" alt="Screenshot 2026-01-29 012448" src="https://github.com/user-attachments/assets/c97f18b8-9032-4d7d-aecc-f0a18cdff6c1" />
-<img width="1919" height="1043" alt="Screenshot 2026-01-29 012536" src="https://github.com/user-attachments/assets/27a34929-88b7-456b-8b57-4f1249131f8c" />
-<img width="1919" height="958" alt="Screenshot 2026-01-29 012556" src="https://github.com/user-attachments/assets/e21da4fd-264f-4ba8-b459-77b3a4b0e1d7" />
-<img width="1919" height="1036" alt="Screenshot 2026-01-29 012652" src="https://github.com/user-attachments/assets/0dd7775b-dff9-4aac-8531-ddfb1cb23d69" />
+## 📸 Capturi
 
+| | |
+| :---: | :---: |
+| **Pagina de start**<br><img src="https://github.com/user-attachments/assets/1cc7705c-9097-47d7-bea3-2fa34deeb79a" alt="Pagina de start" width="420"> | **Spectacole**<br><img src="https://github.com/user-attachments/assets/29056744-ba9a-4438-af59-26dd488f0ace" alt="Spectacole" width="420"> |
+| **Artiști**<br><img src="https://github.com/user-attachments/assets/c97f18b8-9032-4d7d-aecc-f0a18cdff6c1" alt="Artiști" width="420"> | **Biletele clientului**<br><img src="https://github.com/user-attachments/assets/e21da4fd-264f-4ba8-b459-77b3a4b0e1d7" alt="Biletele clientului" width="420"> |
+| **Panou de administrare**<br><img src="https://github.com/user-attachments/assets/0dd7775b-dff9-4aac-8531-ddfb1cb23d69" alt="Panou de administrare" width="420"> | **Gestionare artiști**<br><img src="https://github.com/user-attachments/assets/86e3d348-3f19-492d-95ec-b7883c50adc5" alt="Gestionare artiști" width="420"> |
 
-
-<img width="1919" height="1036" alt="Screenshot 2026-01-29 012652" src="https://github.com/user-attachments/assets/fc54611e-fb96-49d6<img width="1919" height="1023" alt="Screenshot 2026-01-29 012713" src="https://github.com/user-attachments/assets/86e3d348-3f19-492d-95ec-b7883c50adc5" />
--908b-24d5b493d830" />
-<img width="1919" height="962" alt="Screenshot 2026-01-29 012753" src="https://github.com/user-attachments/assets/7d999c07-90ad-487b-88b4-b0ef3b0c3960" />
-
+**Rapoarte pentru administrator**<br>
+<img src="https://github.com/user-attachments/assets/7d999c07-90ad-487b-88b4-b0ef3b0c3960" alt="Rapoarte pentru administrator" width="850">
