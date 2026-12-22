@@ -48,7 +48,7 @@ class RezervareRepositoryTest {
     void rezervareaScadeStocul() {
         seteazaStoc(5);
 
-        assertTrue(rezervareRepo.creeazaRezervare(clientId, SHOW_ID, 2));
+        assertTrue(rezervareRepo.creeazaRezervare(clientId, SHOW_ID, 2).isPresent());
 
         assertEquals(3, stoc());
         assertEquals(1, numarRezervari());
@@ -58,7 +58,7 @@ class RezervareRepositoryTest {
     void preaMulteBileteNuSchimbaNimic() {
         seteazaStoc(1);
 
-        assertFalse(rezervareRepo.creeazaRezervare(clientId, SHOW_ID, 5));
+        assertFalse(rezervareRepo.creeazaRezervare(clientId, SHOW_ID, 5).isPresent());
 
         assertEquals(1, stoc());
         assertEquals(0, numarRezervari());
@@ -68,8 +68,8 @@ class RezervareRepositoryTest {
     void numarInvalidDeBileteEsteRefuzat() {
         seteazaStoc(5);
 
-        assertFalse(rezervareRepo.creeazaRezervare(clientId, SHOW_ID, 0));
-        assertFalse(rezervareRepo.creeazaRezervare(clientId, SHOW_ID, -3));
+        assertFalse(rezervareRepo.creeazaRezervare(clientId, SHOW_ID, 0).isPresent());
+        assertFalse(rezervareRepo.creeazaRezervare(clientId, SHOW_ID, -3).isPresent());
 
         assertEquals(5, stoc());
         assertEquals(0, numarRezervari());
@@ -97,7 +97,7 @@ class RezervareRepositoryTest {
             for (int i = 0; i < cereri; i++) {
                 rezultate.add(executor.submit(() -> {
                     start.await();
-                    return rezervareRepo.creeazaRezervare(clientId, SHOW_ID, 1);
+                    return rezervareRepo.creeazaRezervare(clientId, SHOW_ID, 1).isPresent();
                 }));
             }
             start.countDown();

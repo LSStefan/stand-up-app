@@ -2,7 +2,11 @@ package com.example.stand_up_app.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -14,13 +18,34 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
+    /**
+     * API-ul: fara sesiune, fiecare cerere isi trimite credentialele (HTTP Basic, doar peste HTTPS in productie).
+     * Cookie-ul de sesiune este ignorat aici, deci tokenul CSRF nu este necesar.
+     */
     @Bean
+    @Order(1)
+    SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher("/api/**")
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/api/spectacole", "/api/spectacole/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/register").permitAll()
+                        .anyRequest().authenticated())
+                .httpBasic(Customizer.withDefaults())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable());
+        return http.build();
+    }
+
+    /** Paginile web: login prin formular, sesiune si token CSRF. */
+    @Bean
+    @Order(2)
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/index", "/home", "/artist/*", "/login", "/register",
-                                "/api/register", "/css/**", "/js/**", "/error").permitAll()
+                                "/css/**", "/js/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
@@ -30,9 +55,7 @@ public class SecurityConfig {
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
                             response.sendRedirect(request.getContextPath() + (esteAdmin ? "/admin" : "/home"));
                         }))
-                .logout(logout -> logout.logoutSuccessUrl("/login?logout=true"))
-                // Endpoint JSON public, fara sesiune: nu are ce sa protejeze tokenul CSRF
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/register"));
+                .logout(logout -> logout.logoutSuccessUrl("/login?logout=true"));
         return http.build();
     }
 
