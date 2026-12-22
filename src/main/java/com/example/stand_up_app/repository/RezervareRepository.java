@@ -3,11 +3,16 @@ package com.example.stand_up_app.repository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Repository pentru gestionarea rezervărilor.
@@ -24,23 +29,30 @@ public class RezervareRepository {
      * Conditia "NrBilete >= ?" este verificata de baza de date chiar in UPDATE, deci doi clienti
      * simultani nu pot lua acelasi ultim bilet.
      *
-     * @return false daca numarul cerut este invalid sau nu mai sunt destule bilete
+     * @return id-ul rezervarii sau Optional gol daca numarul cerut este invalid ori nu mai sunt destule bilete
      */
     @Transactional
-    public boolean creeazaRezervare(int clientId, int showId, int nrBilete) {
+    public Optional<Integer> creeazaRezervare(int clientId, int showId, int nrBilete) {
         if (nrBilete <= 0) {
-            return false;
+            return Optional.empty();
         }
 
         String sqlUpdate = "UPDATE Showuri SET NrBilete = NrBilete - ? WHERE ShowID = ? AND NrBilete >= ?";
         int randuriModificate = jdbcTemplate.update(sqlUpdate, nrBilete, showId, nrBilete);
         if (randuriModificate == 0) {
-            return false;
+            return Optional.empty();
         }
 
         String sqlInsert = "INSERT INTO Rezervari (ClientID, ShowID, NrBilete) VALUES (?, ?, ?)";
-        jdbcTemplate.update(sqlInsert, clientId, showId, nrBilete);
-        return true;
+        KeyHolder idGenerat = new GeneratedKeyHolder();
+        jdbcTemplate.update(conexiune -> {
+            PreparedStatement ps = conexiune.prepareStatement(sqlInsert, Statement.RETURN_GENERATED_KEYS);
+            ps.setInt(1, clientId);
+            ps.setInt(2, showId);
+            ps.setInt(3, nrBilete);
+            return ps;
+        }, idGenerat);
+        return Optional.of(idGenerat.getKey().intValue());
     }
 
     public List<Map<String, Object>> getRezervariUtilizator(int clientId) {

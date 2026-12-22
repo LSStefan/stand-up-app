@@ -119,7 +119,7 @@ public class HomeController {
         Utilizator user = utilizatorRepo.gasesteDupaUsername(username);
         if (user == null) return "redirect:/login";
 
-        boolean rezervat = rezervareRepo.creeazaRezervare(user.getClientId(), showId, nrBilete);
+        boolean rezervat = rezervareRepo.creeazaRezervare(user.getClientId(), showId, nrBilete).isPresent();
         return rezervat ? "redirect:/home?success=true" : "redirect:/home?error=stoc";
     }
 
