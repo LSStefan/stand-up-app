@@ -35,6 +35,24 @@ Tabelele și contul `admin` se creează automat la prima pornire. Testele (`./mv
 * **Profil Artist:** Pagini dedicate cu descrieri preluate din baza de date.
 * **Rezervare Bilete:** Proces automatizat de achiziție cu scăderea stocului în timp real.
 
+## 🔌 API REST
+
+| Metodă | Adresă | Acces | Răspuns |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/spectacole` | public | 200 |
+| GET | `/api/spectacole/{id}` | public | 200, 404 |
+| POST | `/api/register` | public | 201, 400, 409 |
+| GET | `/api/rezervari` | client | 200, 401 |
+| GET | `/api/rezervari/{id}` | client | 200, 401, 404 |
+| POST | `/api/rezervari` | client | 201, 400, 401, 404, 409 |
+
+Rezervările folosesc HTTP Basic, iar fiecare client le vede doar pe ale lui. Exemplu:
+
+```bash
+curl -u utilizator:parola -H "Content-Type: application/json" \
+  -d '{"showId": 1, "nrBilete": 2}' http://localhost:8080/api/rezervari
+```
+
 ## 📊 Analiza Datelor (SQL Business Intelligence)
 
 Proiectul include interogări complexe pentru monitorizarea afacerii:
