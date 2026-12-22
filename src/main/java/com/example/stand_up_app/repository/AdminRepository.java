@@ -17,7 +17,7 @@ public class AdminRepository {
         String sql = "SELECT X.Nume, X.TotalBilete FROM (" +
                 "  SELECT A.NumeScena AS Nume, SUM(R.NrBilete) AS TotalBilete " +
                 "  FROM Comedianti A " +
-                "  JOIN [Comediant-Show] CS ON A.ComediantID = CS.ComediantID " +
+                "  JOIN Comediant_Show CS ON A.ComediantID = CS.ComediantID " +
                 "  JOIN Showuri S ON CS.ShowID = S.ShowID " +
                 "  JOIN Rezervari R ON S.ShowID = R.ShowID " +
                 "  GROUP BY A.NumeScena" +
@@ -32,7 +32,7 @@ public class AdminRepository {
                 "JOIN Rezervari R ON P.RezervareID = R.RezervareID " +
                 "JOIN Clienti C ON R.ClientID = C.ClientId " +
                 "JOIN Showuri S ON R.ShowID = S.ShowID " +
-                "JOIN [Comediant-Show] CS ON S.ShowID = CS.ShowID " +
+                "JOIN Comediant_Show CS ON S.ShowID = CS.ShowID " +
                 "JOIN Comedianti A ON CS.ComediantID = A.ComediantID " +
                 "ORDER BY P.SumaPlata DESC";
         return jdbcTemplate.queryForList(sql);
@@ -41,7 +41,7 @@ public class AdminRepository {
 
     public List<Map<String, Object>> getGradOcupare() {
         String sql = "SELECT S.Titlu, S.NrBilete AS Capacitate, " +
-                "(SELECT ISNULL(SUM(Rez.NrBilete), 0) FROM Rezervari Rez WHERE Rez.ShowID = S.ShowID) AS Vandute " +
+                "(SELECT COALESCE(SUM(Rez.NrBilete), 0) FROM Rezervari Rez WHERE Rez.ShowID = S.ShowID) AS Vandute " +
                 "FROM Showuri S";
         return jdbcTemplate.queryForList(sql);
     }
@@ -67,8 +67,7 @@ public class AdminRepository {
 
 
     public void alocaArtistLaShow(Integer comediantId, Integer showId) {
-        // Folosim parantezele pătrate pentru numele tabelei cu cratimă
-        String sql = "INSERT INTO [Comediant-Show] (ComediantID, ShowID) VALUES (?, ?)";
+        String sql = "INSERT INTO Comediant_Show (ComediantID, ShowID) VALUES (?, ?)";
         jdbcTemplate.update(sql, comediantId, showId);
     }
 }

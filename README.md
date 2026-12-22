@@ -1,14 +1,26 @@
 # Stand-Up NOW - Sistem de Gestiune Evenimente
 
+[![CI](https://github.com/LSStefan/stand-up-app/actions/workflows/ci.yml/badge.svg)](https://github.com/LSStefan/stand-up-app/actions/workflows/ci.yml)
+
 Stand-Up NOW este o aplicație web completă dezvoltată în **Spring Boot** destinată managementului spectacolelor de comedie. Aplicația permite administrarea artiștilor, a evenimentelor și procesarea rezervărilor de bilete în timp real.
 
 ## 🚀 Tehnologii Utilizate
 
-* **Backend:** Java 23, Spring Boot 3.5.9
+* **Backend:** Java 25, Spring Boot 3.5.9
 * **Acces Date:** Spring JDBC (JdbcTemplate)
-* **Bază de date:** Microsoft SQL Server (MSSQL)
+* **Bază de date:** MySQL 8.4 (Docker), migrări Flyway
 * **Frontend:** Thymeleaf, Bootstrap 5, HTML5, CSS3
-* **Securitate:** SQL Injection Prevention (Prepared Statements), Sesiuni HTTP
+* **Securitate:** Spring Security (roluri CLIENT/ADMIN, BCrypt, CSRF), Prepared Statements
+
+## ▶️ Pornire
+
+Ai nevoie de Java 25 și Docker.
+
+1. Copiază `.env.example` ca `.env` și completează cele două parole.
+2. Pornește baza de date: `docker compose up -d`
+3. Pornește aplicația: `./mvnw spring-boot:run`, apoi deschide `http://localhost:8080/index`
+
+Tabelele și contul `admin` se creează automat la prima pornire. Testele (`./mvnw test`) folosesc un MySQL temporar, prin Testcontainers.
 
 ## 📋 Funcționalități Principale
 

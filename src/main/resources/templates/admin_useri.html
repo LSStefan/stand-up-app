@@ -38,8 +38,8 @@
                 <td th:text="${u.email}"></td>
                 <td th:text="${u.telefon != null && !u.telefon.isEmpty() ? u.telefon : 'Nespecificat'}" class="text-white-50"></td>
                 <td class="text-center">
-                    <span th:if="${u.username == 'admin'}" class="badge bg-magenta">Admin</span>
-                    <span th:unless="${u.username == 'admin'}" class="badge border border-secondary text-secondary">Client</span>
+                    <span th:if="${u.rol == 'ADMIN'}" class="badge bg-magenta">Admin</span>
+                    <span th:unless="${u.rol == 'ADMIN'}" class="badge border border-secondary text-secondary">Client</span>
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(listaUtilizatori)}">

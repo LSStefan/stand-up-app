@@ -96,11 +96,10 @@
                 <td th:text="${s.nrBilete}"></td>
                 <td th:text="${s.pret} + ' RON'"></td>
                 <td class="text-center">
-                    <a th:href="@{/admin/spectacole/sterge/{id}(id=${s.showID})}"
-                       class="btn btn-outline-danger btn-sm"
-                       onclick="return confirm('Ești sigur că vrei să ștergi acest spectacol?')">
-                        Șterge
-                    </a>
+                    <form th:action="@{/admin/spectacole/sterge/{id}(id=${s.showID})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Ești sigur că vrei să ștergi acest spectacol?')">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Șterge</button>
+                    </form>
                 </td>
             </tr>
             </tbody>

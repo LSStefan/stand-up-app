@@ -15,6 +15,16 @@
             <input type="hidden" name="comediantId" th:value="${artist.comediantId}">
 
             <div class="mb-3">
+                <label class="form-label text-white-50">Nume</label>
+                <input type="text" name="nume" th:value="${artist.nume}" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label text-white-50">Prenume</label>
+                <input type="text" name="prenume" th:value="${artist.prenume}" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label text-white-50">Nume Scenă</label>
                 <input type="text" name="numeScena" th:value="${artist.numeScena}" class="form-control bg-dark text-white border-secondary">
             </div>
