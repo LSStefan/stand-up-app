@@ -3,6 +3,7 @@ package com.example.stand_up_app.repository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Repository;
 
 import com.example.stand_up_app.model.Utilizator;
@@ -25,16 +26,22 @@ public class UtilizatorRepository {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-
-    public boolean verificaLogin(String username, String parola) {
-        String sql = "SELECT COUNT(*) FROM Clienti WHERE username = ? AND parola = ?";
-        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, username, parola);
-        return count != null && count > 0;
-    }
+    @Autowired
+    private PasswordEncoder encoder;
 
     public int salveazaUtilizator(String nume, String prenume, String email, String telefon, String username, String parola) {
         String sql = "INSERT INTO Clienti (nume, prenume, email, telefon, username, parola) VALUES (?, ?, ?, ?, ?, ?)";
-        return jdbcTemplate.update(sql, nume, prenume, email, telefon, username, parola);
+        return jdbcTemplate.update(sql, nume, prenume, email, telefon, username, encoder.encode(parola));
+    }
+
+    public void creeazaAdmin(String username, String email, String parola) {
+        String sql = "INSERT INTO Clienti (nume, prenume, email, username, parola, rol) VALUES ('Site', 'Admin', ?, ?, ?, 'ADMIN')";
+        jdbcTemplate.update(sql, email, username, encoder.encode(parola));
+    }
+
+    public boolean existaAdmin() {
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM Clienti WHERE rol = 'ADMIN'", Integer.class);
+        return count != null && count > 0;
     }
 
     public List<Utilizator> findAll() {

@@ -111,7 +111,7 @@
                         <a th:href="@{/biletele-mele}" class="btn btn-outline-light w-100 py-2 rounded-pill small">BILETELE MELE</a>
                     </div>
                     <div class="col-6">
-                        <a th:href="@{/logout}" class="btn btn-outline-danger w-100 py-2 rounded-pill small">LOGOUT</a>
+                        <form th:action="@{/logout}" method="post"><button type="submit" class="btn btn-outline-danger w-100 py-2 rounded-pill small">LOGOUT</button></form>
                     </div>
                 </div>
             </div>

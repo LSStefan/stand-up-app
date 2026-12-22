@@ -39,6 +39,9 @@
         <a th:href="@{/home}" class="btn btn-outline-light rounded-pill px-4">Înapoi</a>
     </div>
 
+    <div th:if="${param.paid}" class="alert alert-success text-center" role="alert">Plata a fost înregistrată.</div>
+    <div th:if="${param.error}" class="alert alert-danger text-center" role="alert">Plata nu s-a făcut: rezervarea nu există sau este deja plătită.</div>
+
     <div class="row">
         <div class="col-lg-10 mx-auto" th:each="b : ${bilete}">
             <div class="ticket-card d-flex justify-content-between align-items-center">
@@ -65,7 +68,6 @@
 
                     <form th:if="${b.Status == 'NEPLATIT'}" th:action="@{/plateste}" method="post">
                         <input type="hidden" name="rezervareId" th:value="${b.RezervareID}">
-                        <input type="hidden" name="suma" th:value="${b.PretTotal}">
                         <button type="submit" class="btn btn-success rounded-pill btn-sm px-4 fw-bold">
                             PLĂTEȘTE ACUM
                         </button>

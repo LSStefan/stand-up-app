@@ -24,12 +24,11 @@ public class ShowRepository {
 
     public List<Show> findAll() {
         String sql = "SELECT S.*, " +
-                "STUFF((SELECT ', ' + A.NumeScena " +
-                "       FROM Comedianti A " +
-                "       JOIN [Comediant-Show] CS ON A.ComediantID = CS.ComediantID " +
-                "       WHERE CS.ShowID = S.ShowID " +
-                "       FOR XML PATH('')), 1, 2, '') AS NumeArtisti " +
-                "FROM showuri S";
+                "(SELECT GROUP_CONCAT(A.NumeScena SEPARATOR ', ') " +
+                " FROM Comedianti A " +
+                " JOIN Comediant_Show CS ON A.ComediantID = CS.ComediantID " +
+                " WHERE CS.ShowID = S.ShowID) AS NumeArtisti " +
+                "FROM Showuri S";
         try {
             return jdbcTemplate.query(sql, (rs, rowNum) -> {
                 Show s = new Show();
@@ -55,7 +54,7 @@ public class ShowRepository {
 
 
     public int save(Show s) {
-        String sql = "INSERT INTO showuri (Titlu, Data, NrBilete, Pret, ImagineUrl) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Showuri (Titlu, Data, NrBilete, Pret, ImagineUrl) VALUES (?, ?, ?, ?, ?)";
 
         return jdbcTemplate.update(sql,
                 s.getTitlu(),
@@ -74,7 +73,7 @@ public class ShowRepository {
         jdbcTemplate.update(sqlRezervari, id);
 
         // Sterge showul
-        String sqlShow = "DELETE FROM showuri WHERE ShowID = ?";
+        String sqlShow = "DELETE FROM Showuri WHERE ShowID = ?";
         jdbcTemplate.update(sqlShow, id);
     }
 

@@ -17,6 +17,7 @@ public class Utilizator {
     private String telefon;
     private String username;
     private String parola;
+    private String rol;
 
     // Constructor gol
     public Utilizator() {}
@@ -46,4 +47,7 @@ public class Utilizator {
 
     public String getParola() { return parola; }
     public void setParola(String parola) { this.parola = parola; }
+
+    public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
 }
